@@ -1,0 +1,142 @@
+/* VOICE   occasion: a cinematic product demo, hushed and precise, nothing to click
+   IDEA    the screen is dark until spoken to; "Hi Jarvis" brings the figure to life from its chest
+   PICTURE the armored figure video; its chest reactor is Jarvis's live light
+   COLOUR  black ground, white ink, Outskill lime #B8EF43 as the only accent, red only for errors
+   TYPE    Syncopate 700 for the name, Figtree for the conversation, JetBrains Mono for status and clock
+   LAYOUT  asleep (page 1): black, one centred line asking for the wake word. Awake (page 2): the figure appears behind, the name and clock in the top bar, the conversation runs down the left in plain text, no boxes.
+           The column always ends before the figure's arm, and the shade behind it swallows the chest flare so no glow crosses the text */
+:root{color-scheme:dark;--lime:#FF4FA3;--pink:#FF4FA3;--red:#ff5a4e;--line:rgba(255,79,163,.16);--g:clamp(16px,8.3vw,120px);--col:min(520px,calc(100vw - 2*var(--g)));--fl:46vw;--top:72px;--ease:cubic-bezier(.2,.8,.2,1);--sans:Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:#000;color:#fff;font:400 16px/1.5 var(--sans);overflow:hidden}
+
+/* the figure: hidden until the wake word, then revealed outward from the chest; folds back into it on sleep */
+@property --rev{syntax:'<length>';inherits:false;initial-value:0px}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox,100%) 50%;opacity:0;--rev:0px;filter:brightness(.35);transform:scale(1.04);transform-origin:var(--rx,75%) var(--ry,75%);-webkit-mask-image:radial-gradient(circle at var(--rx,75%) var(--ry,75%),#000 var(--rev),transparent calc(var(--rev) + 32vmax));mask-image:radial-gradient(circle at var(--rx,75%) var(--ry,75%),#000 var(--rev),transparent calc(var(--rev) + 32vmax));transition:--rev 1.9s cubic-bezier(.5,0,.3,1),opacity 1.3s ease .6s,filter 1.9s ease,transform 1.9s ease}
+[data-mode=awake] #bg{opacity:1;--rev:140vmax;filter:hue-rotate(-14deg) saturate(1.1);transform:none;animation:bgDrift 14s ease-in-out infinite alternate;transition:--rev 2.8s cubic-bezier(.45,0,.2,1) .25s,opacity .8s ease,filter 2.8s ease .25s,transform 4s cubic-bezier(.2,.8,.2,1)}
+@keyframes bgDrift{0%{transform:scale(1)}100%{transform:scale(1.025) translate3d(-4px,-3px,0)}}
+/* shade: solid behind the conversation, easing off across the figure's arm so the two blend */
+.veil{position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.95) 0,rgba(0,0,0,.95) calc(var(--fl) - 70px),rgba(0,0,0,.55) calc(var(--fl) + 30px),rgba(0,0,0,0) calc(var(--fl) + 190px));pointer-events:none}
+.vl{position:fixed;top:0;bottom:0;left:var(--g);width:1px;background:var(--line)}
+.vl::after{content:"";position:absolute;left:-1px;width:3px;height:68px;background:linear-gradient(180deg,transparent,var(--lime),transparent);opacity:.55;animation:scanV 5.5s linear infinite}
+.hl{position:fixed;left:0;right:0;top:var(--top);height:1px;background:linear-gradient(90deg,var(--line) 0,var(--line) calc(var(--fl) - 60px),transparent calc(var(--fl) + 200px))}
+.hl::after{content:"";position:absolute;top:-1px;height:3px;width:90px;background:linear-gradient(90deg,transparent,var(--lime),transparent);opacity:.55;animation:scanH 6.5s linear infinite}
+@keyframes scanV{0%{top:-70px}100%{top:100%}}
+@keyframes scanH{0%{left:-90px}100%{left:100%}}
+
+/* chest reactor light */
+#rx{position:fixed;left:var(--rx,-999px);top:var(--ry,0);width:var(--rs,300px);height:var(--rs,300px);transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+[data-mode=awake] #rx{opacity:1;transition:opacity .15s}
+#rx i{position:absolute;inset:0;border-radius:50%;opacity:0}
+#rx .halo{background:radial-gradient(circle,rgba(255,79,163,.46) 0%,rgba(255,79,163,.16) 30%,rgba(255,79,163,0) 62%);transition:opacity .6s,transform .1s linear;animation:haloBreathe 3.2s ease-in-out infinite}
+#rx .rip{inset:28%;border:1.5px solid rgba(255,79,163,.8)}
+#rx .ring{inset:24%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,79,163,.95) 88%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 67%,transparent 68%);mask:radial-gradient(circle,transparent 63%,#000 64%,#000 67%,transparent 68%);opacity:.45;animation:spin 6s linear infinite}
+[data-s=listening] #rx .halo{opacity:.65}
+[data-s=listening] #rx .rip{animation:ripple 1.9s var(--ease) infinite}
+[data-s=thinking] #rx .halo{opacity:.65}
+[data-s=thinking] #rx .ring{opacity:1;animation:spin 1.1s linear infinite}
+[data-s=speaking] #rx .halo{opacity:.75;transform:scale(calc(.85 + var(--lv,0)*.45))}
+[data-s=error] #rx .halo{opacity:.9;background:radial-gradient(circle,rgba(255,90,78,.5) 0%,rgba(255,90,78,.14) 30%,rgba(255,90,78,0) 62%)}
+#rx.flash .halo{animation:flash 1s ease-out}
+@keyframes haloBreathe{50%{transform:scale(1.06)}}
+@keyframes ripple{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.9)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes flash{0%{opacity:1;transform:scale(1.6)}100%{opacity:.75;transform:scale(1)}}
+
+/* page 1: the only thing on the black screen; the wake phrase lights up pink when heard, then everything gives way to the figure */
+.ask{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;transition:opacity 1.2s ease 2.2s,filter 1.2s ease 2.2s,transform 1.4s var(--ease) 2.2s}
+.ask-row{display:flex;align-items:center;justify-content:center;gap:18px}
+.ask-hint{font:400 13px/1.4 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.45)}
+.ask p{font:500 clamp(24px,2.6vw,40px)/1.2 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.5);white-space:nowrap;animation:askBreathe 3.6s ease-in-out infinite}
+.ask b{font-weight:500;color:#fff;transition:color .25s,text-shadow .25s}
+[data-mode=awake] .ask{opacity:0;filter:blur(8px);transform:scale(1.05);transition:opacity .7s ease .45s,filter .7s ease .45s,transform .9s var(--ease) .45s}
+[data-mode=awake] .ask b{color:var(--lime);text-shadow:0 0 18px rgba(255,79,163,.6)}
+@keyframes askBreathe{50%{opacity:.72}}
+
+/* top bar: appears with the figure */
+.top{position:fixed;top:0;left:var(--g);right:var(--g);height:var(--top);display:flex;align-items:center;justify-content:space-between;opacity:0;transition:opacity .6s ease}
+[data-mode=awake] .top{opacity:1;transition:opacity 1.2s ease .6s}
+#logo{font:700 20px/1 Syncopate,"Arial Black",sans-serif;letter-spacing:.18em;white-space:nowrap;background:linear-gradient(180deg,#fff 25%,#ff9fd0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:letter-spacing 1.6s var(--ease)}
+[data-mode=sleep] #logo{letter-spacing:.5em}
+#clock{font:400 13px/1 var(--mono);letter-spacing:.2em;color:rgba(255,255,255,.45);white-space:nowrap}
+
+/* staring cybernetic eye watching the system */
+.eye{position:relative;width:74px;height:36px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.eye-orbit{position:absolute;inset:-6px 12px;border-radius:50%;border:1px dashed rgba(255,79,163,.4);animation:spin 8s linear infinite}
+.eye-sclera{position:relative;width:64px;height:30px;border-radius:50% / 100%;background:radial-gradient(circle at 50% 50%,rgba(255,79,163,.16),#090207 78%);border:1.5px solid rgba(255,79,163,.85);box-shadow:0 0 18px rgba(255,79,163,.35),inset 0 0 12px rgba(255,79,163,.25);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.eye-iris{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--lime) 38%,#8e114e 85%);box-shadow:0 0 14px var(--lime);display:flex;align-items:center;justify-content:center;transform:translate(var(--eye-x,0px),var(--eye-y,0px)) scale(calc(1 + var(--lv,0)*.18));transition:transform .12s ease-out}
+.eye-pupil{width:9px;height:9px;border-radius:50%;background:#000;box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+.eye-lid{position:absolute;inset:2px 5px;border-radius:50% / 100%;background:#000;transform-origin:50% 0%;transform:scaleY(0);animation:eyeBlink 5.2s ease-in-out infinite}
+@keyframes eyeBlink{0%,92%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+
+/* conversation: plain text down the left; once full it slides up and the oldest lines fade out */
+.talk{position:fixed;left:var(--g);top:calc(var(--top) + 30px);bottom:40px;width:var(--col);display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s var(--ease);pointer-events:none}
+[data-mode=awake] .talk{opacity:1;transform:none;transition:opacity .9s ease .8s,transform .9s var(--ease) .8s}
+.status{display:flex;align-items:center;gap:12px;font:700 13px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--lime);white-space:nowrap}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(255,79,163,.16),0 0 16px var(--lime);animation:pulse 2.2s ease-in-out infinite}
+[data-s=error] .dot{background:var(--red);box-shadow:0 0 0 5px rgba(255,90,78,.15),0 0 16px var(--red)}
+[data-s=error] .status{color:var(--red)}
+@keyframes pulse{50%{opacity:.45}}
+#wave{width:min(240px,40vw);height:36px;margin-left:6px}
+#feed{flex:1;min-height:0;margin:28px -64px 0 0;padding:0 64px 8px 0;overflow:hidden}
+#feed.full{-webkit-mask-image:linear-gradient(180deg,transparent,#000 28%);mask-image:linear-gradient(180deg,transparent,#000 28%)}
+#feedIn{display:flex;flex-direction:column;gap:20px;transition:transform .7s var(--ease)}
+.msg{display:grid;grid-template-columns:64px 1fr;column-gap:18px;align-items:baseline;transition:opacity .6s;animation:msgIn .55s var(--ease)}
+.msg>span{font-size:13px;font-weight:600;letter-spacing:.16em;color:rgba(255,255,255,.38)}
+.msg p{text-wrap:pretty}
+.you p{font-size:17px;line-height:1.45;color:rgba(255,255,255,.62)}
+.jv>span{color:var(--lime)}
+.jv p{font-size:clamp(18px,1.45vw,22px);font-weight:500;line-height:1.38;letter-spacing:-.005em}
+.act p{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,79,163,.86)}
+.act p::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:currentColor}
+.note>div{transition:transform .5s var(--ease)}
+.note h4{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:4px;transition:text-shadow .4s}
+.note p{font-size:16px;line-height:1.55;color:rgba(255,255,255,.8)}
+.held>div{transform:translate(18px,-4px)}
+.held h4{text-shadow:0 0 12px rgba(255,79,163,.65)}
+#feedIn>:not(:nth-last-child(-n+4)){opacity:.4}
+#feedIn>.held{opacity:1}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}}
+
+@media (max-width:900px){
+.hl{background:var(--line)}
+.veil{background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.62) 75%,rgba(0,0,0,.45))}
+}
+@media (max-width:600px){
+:root{--top:60px}
+.msg{grid-template-columns:56px 1fr;column-gap:12px}
+.msg>span{letter-spacing:.08em}
+#clock span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before{animation:none!important;transition:none!important}
+}
+
+/* page builder viewer panel on the right over the dimmed figure */
+[data-page=open] #bg{opacity:.25;filter:brightness(.35)}
+[data-page=open] #rx{opacity:.25}
+[data-page=open] .talk{width:min(var(--col),calc(36vw - var(--g)));min-width:260px}
+.viewer{position:fixed;top:calc(var(--top) + 12px);right:clamp(16px,2.5vw,36px);bottom:24px;width:min(60vw,calc(100vw - 340px));border:1px solid rgba(255,79,163,.6);border-radius:0;background:#0a0a0a;display:flex;flex-direction:column;z-index:20;box-shadow:0 24px 60px rgba(0,0,0,.75);overflow:hidden}
+.viewer::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;transition:box-shadow .15s ease}
+.viewer[data-scroll-edge=top]::after{box-shadow:inset 0 32px 30px -16px rgba(255,79,163,.72)}
+.viewer[data-scroll-edge=bottom]::after{box-shadow:inset 0 -32px 30px -16px rgba(255,79,163,.72)}
+.viewer[hidden]{display:none}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 12px;border-bottom:1px solid rgba(255,79,163,.24);background:#050505;flex:none}
+#viewerLabel{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pageFrame{flex:1;width:100%;height:100%;border:0;background:#fff}
+@media (max-width:900px){
+.viewer{left:16px;right:16px;width:auto}
+}
+
+/* hand tracking: offscreen video, pink ring cursor, edge scroll glow, and preview */
+.hand-video{position:fixed;left:-9999px;top:-9999px;width:320px;height:180px;opacity:0;pointer-events:none}
+.hand-cursor{position:fixed;left:0;top:0;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;z-index:50;opacity:0;transition:opacity .2s ease}
+.hand-cursor.on{opacity:1}
+.hand-cursor.pop{transform:translate(-50%,-50%) scale(1.25);transition:transform .16s ease,opacity .2s ease}
+.hand-cursor svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hc-track{fill:none;stroke:rgba(255,79,163,.35);stroke-width:2.5}
+.hc-arc{fill:none;stroke:var(--lime);stroke-width:3;stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:113.1;filter:drop-shadow(0 0 6px rgba(255,79,163,.85))}
+.hand-preview{position:fixed;right:24px;bottom:24px;width:240px;border:1px solid rgba(255,79,163,.6);background:#050505;z-index:45;pointer-events:none;box-shadow:0 12px 32px rgba(0,0,0,.75)}
+.hand-preview[hidden]{display:none}
+#handCanvas{display:block;width:100%;height:135px;background:#000}
+.hand-meta{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-top:1px solid rgba(255,79,163,.24);font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}

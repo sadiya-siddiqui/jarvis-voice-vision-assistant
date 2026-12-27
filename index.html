@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-s="standby" data-mode="sleep">
+<video id="bg" autoplay muted loop playsinline preload="auto">
+  <source src="/jarvis-bg.mp4" type="video/mp4">
+</video>
+<div class="veil"></div>
+<div id="rx"><i class="halo"></i><i class="rip"></i><i class="ring"></i></div>
+<div class="vl"></div><div class="hl"></div>
+
+<div class="ask" aria-live="polite">
+  <div class="ask-row"><span class="dot"></span><p>Say <b>“Hi Jarvis”</b></p></div>
+  <div id="keyHint" class="ask-hint" hidden>Add your key to gemini-key.txt</div>
+</div>
+
+<header class="top">
+  <div id="logo">JARVIS</div>
+  <div id="jarvisEye" class="eye" aria-hidden="true">
+    <div class="eye-orbit"></div>
+    <div class="eye-sclera">
+      <div class="eye-iris"><div class="eye-pupil"></div></div>
+    </div>
+    <div class="eye-lid"></div>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<main class="talk">
+  <div class="status"><span class="dot"></span><span class="st">Listening</span><canvas id="wave"></canvas></div>
+  <div id="feed" aria-live="polite"><div id="feedIn"></div></div>
+</main>
+
+<aside id="viewer" class="viewer" hidden>
+  <div class="viewer-bar"><span id="viewerLabel"></span></div>
+  <iframe id="pageFrame" sandbox="allow-scripts" title="Generated page"></iframe>
+</aside>
+
+<video id="handVideo" class="hand-video" muted playsinline autoplay></video>
+<div id="handCursor" class="hand-cursor" aria-hidden="true">
+  <svg viewBox="0 0 44 44">
+    <circle class="hc-track" cx="22" cy="22" r="18"></circle>
+    <circle id="handCursorArc" class="hc-arc" cx="22" cy="22" r="18"></circle>
+  </svg>
+</div>
+<div id="handPreview" class="hand-preview" hidden>
+  <canvas id="handCanvas" width="320" height="180"></canvas>
+  <div class="hand-meta"><span id="handGesture">none</span><span id="handFps">0 fps</span></div>
+</div>
+
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

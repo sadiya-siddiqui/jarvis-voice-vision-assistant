@@ -1,0 +1,10 @@
+node_modules/
+dist/
+gemini-key.txt
+.env
+.env.*
+.jarvis-chrome/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
